@@ -93,3 +93,10 @@ Implement after the owner confirms data fields and actual operating process:
 - Already-expired batches can be recorded so they can be identified and quarantined; the register does not itself authorize sale or disposal.
 - Batch records are stored in a separate browser-local key and can be exported as JSON.
 - This is not live inventory: it does not decrement quantities, block checkout, update catalogue availability, or enforce FEFO dispatch. Existing product/order records are unchanged.
+
+## Phase 4 — stock movement and reconciliation ledger
+- Added a separate stock movement register tied to batch IDs: sale/outward, wastage, damaged/loss, and positive/negative corrections.
+- Opening balance uses the batch's originally recorded received quantity; current ledger balance is calculated from its movement entries and signed adjustment deltas.
+- Negative balances are rejected; expired, quarantined, or disposed batches cannot be recorded as sold/outward. Wastage and damaged write-offs remain recordable for traceability (disposed batches are locked).
+- Every movement requires a reason/reference and can be exported with the batch register as JSON.
+- This remains browser-local and does not change catalogue stock, checkout, orders, pricing, or dispatch. It is not a multi-device inventory system or accounting reconciliation.
