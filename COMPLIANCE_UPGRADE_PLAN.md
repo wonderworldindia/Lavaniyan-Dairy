@@ -100,3 +100,13 @@ Implement after the owner confirms data fields and actual operating process:
 - Negative balances are rejected; expired, quarantined, or disposed batches cannot be recorded as sold/outward. Wastage and damaged write-offs remain recordable for traceability (disposed batches are locked).
 - Every movement requires a reason/reference and can be exported with the batch register as JSON.
 - This remains browser-local and does not change catalogue stock, checkout, orders, pricing, or dispatch. It is not a multi-device inventory system or accounting reconciliation.
+
+
+## Phase 5 — read-only business dashboard and exports
+- Admin dashboard reads the existing local order list, supplier register, cold-storage logs, batch register and stock movements without mutating them.
+- Period order-value summaries: today, trailing seven days and current calendar month. Date basis is `createdAt`, falling back to delivery date if missing. The CSV includes status so cancelled/new/unconfirmed orders can be identified.
+- The dashboard labels these figures as **order value**, not collected revenue. Delivered status is not payment confirmation; COD/UPI collection is not inferred.
+- Supplier count, expired batch record count, recorded batch balance and wastage/damage quantities are surfaced as operational indicators only. Batch units may differ, so combined quantities are not a comparable physical stock total.
+- Purchase totals, stock valuation and gross/net profit remain unavailable until actual purchase cost and expense/payment records exist. The app does not fabricate margin or profit.
+- CSV order report and JSON snapshot exports are available. The JSON snapshot includes orders and all current compliance registers.
+- All reports remain local to the current browser/device; no cloud aggregation or cross-device reconciliation is provided. Existing catalogue, checkout, prices, stock and order records are not modified by this phase.
