@@ -1948,6 +1948,44 @@ footer {
       (stockRows.length?stockRows.map(function(r){return '<tr><td>'+esc(r.batch.productName)+'<div>'+esc(r.batch.code)+'</div></td><td>'+esc(r.batch.qty)+' '+esc(r.batch.unit)+'</td><td>'+esc(stockMoves.filter(function(m){return m.batchId===r.batch.id;}).length)+' entries</td><td><b>'+esc(r.balance)+' '+esc(r.batch.unit)+'</b></td><td>'+esc(r.batch.status)+'</td></tr>';}).join(''):'<tr><td colspan="5">Add a batch before recording stock movements.</td></tr>') +
       '</tbody></table></div><p class="panel-sub" style="margin-top:10px">Negative balances are blocked. Sale/outward is blocked for expired or quarantined batches. Corrections require a reason; keep source bills and physical counts for reconciliation.</p>' +
       '<button type="button" class="btn btn-sm" id="lvExportStockBtn" style="margin-top:8px">Export stock ledger (JSON)</button></section>';
+    // Read-only local business reports. Order totals are not treated as collected revenue.
+    var reportOrders = Array.isArray(state.orders) ? state.orders : [];
+    var reportBatches = safeLoad('lv_compliance_batches_v1', []);
+    var reportMoves = safeLoad('lv_compliance_stock_moves_v1', []);
+    var reportSuppliers = safeLoad('lv_compliance_suppliers_v1', []);
+    var reportToday = new Date();
+    var dayStart = new Date(reportToday.getFullYear(), reportToday.getMonth(), reportToday.getDate());
+    var weekStart = new Date(dayStart); weekStart.setDate(dayStart.getDate()-6);
+    var monthStart = new Date(reportToday.getFullYear(), reportToday.getMonth(), 1);
+    function reportDate(o){var d=new Date(o.createdAt || o.date || '');return isNaN(d.getTime())?null:d;}
+    function reportSum(list){return list.reduce(function(n,o){return n+(Number(o.total)||0);},0);}
+    var dailyOrders=reportOrders.filter(function(o){var d=reportDate(o);return d&&d>=dayStart;});
+    var weeklyOrders=reportOrders.filter(function(o){var d=reportDate(o);return d&&d>=weekStart;});
+    var monthlyOrders=reportOrders.filter(function(o){var d=reportDate(o);return d&&d>=monthStart;});
+    var deliveredOrders=reportOrders.filter(function(o){return o.status==='delivered';});
+    var activeBatchRows=reportBatches.map(function(b){var delta=reportMoves.filter(function(m){return m.batchId===b.id;}).reduce(function(n,m){return n+(typeof m.delta==='number'?m.delta:(m.type==='in'?Number(m.qty):-Number(m.qty)));},0);return {batch:b,balance:Number(b.qty)+delta};});
+    var wasteQty=reportMoves.filter(function(m){return m.type==='waste'||m.type==='damaged';}).reduce(function(n,m){return n+(Number(m.qty)||0);},0);
+    var expiredBatches=reportBatches.filter(function(b){return b.expiry && b.expiry<new Date().toISOString().slice(0,10) && b.status!=='disposed';});
+    html += '<section class="panel" style="margin-top:14px"><div class="panel-head"><div><h3 class="panel-title">📈 Business Dashboard & Reports</h3><p class="panel-sub">Read-only summary from this browser’s saved orders and compliance registers. No cloud aggregation.</p></div><span class="badge badge-out">Local report</span></div>' +
+      '<div class="stats-grid">' +
+      '<div class="stat-card"><b>'+reportOrders.length+'</b><span>All-time orders</span></div>' +
+      '<div class="stat-card"><b>'+dailyOrders.length+'</b><span>Orders today</span></div>' +
+      '<div class="stat-card"><b>₹'+reportSum(dailyOrders).toFixed(2)+'</b><span>Today order value</span></div>' +
+      '<div class="stat-card"><b>₹'+reportSum(weeklyOrders).toFixed(2)+'</b><span>Last 7 days order value</span></div>' +
+      '<div class="stat-card"><b>₹'+reportSum(monthlyOrders).toFixed(2)+'</b><span>This month order value</span></div>' +
+      '<div class="stat-card"><b>'+deliveredOrders.length+'</b><span>Delivered orders (not payment-confirmed)</span></div>' +
+      '<div class="stat-card"><b>'+activeBatchRows.reduce(function(n,r){return n+Math.max(0,r.balance);},0).toFixed(2)+'</b><span>Recorded batch balance (mixed units)</span></div>' +
+      '<div class="stat-card"><b>'+wasteQty.toFixed(2)+'</b><span>Wastage + damage qty (mixed units)</span></div>' +
+      '</div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Report / metric</th><th>Value</th><th>Interpretation</th></tr></thead><tbody>' +
+      '<tr><td>Supplier records</td><td>'+reportSuppliers.length+'</td><td>Supplier register entries only; not purchase totals</td></tr>' +
+      '<tr><td>Expired batch records</td><td>'+expiredBatches.length+'</td><td>Records with expiry date before today; check status physically</td></tr>' +
+      '<tr><td>Purchase cost / stock valuation</td><td>Not available</td><td>Unit purchase costs are not recorded consistently</td></tr>' +
+      '<tr><td>Gross profit / net profit</td><td>Not available</td><td>Cost, expense and payment-confirmation data are not available</td></tr>' +
+      '<tr><td>Collected revenue</td><td>Not verified</td><td>Order totals and delivered status do not prove payment receipt</td></tr>' +
+      '</tbody></table></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+      '<button type="button" class="btn btn-primary btn-sm" id="lvExportReportsCsv">Export order report (CSV)</button>' +
+      '<button type="button" class="btn btn-sm" id="lvExportReportsJson">Export reports & registers (JSON)</button>' +
+      '</div><p class="panel-sub" style="margin-top:10px">Order value is calculated from saved order.total using createdAt (fallback: delivery date). It includes all statuses, including cancelled orders; use the status column in the export. Figures only include orders stored on this device. Batch quantities may use different units and must not be added as a single physical stock measure.</p></section>';
     return html;
   }
 
@@ -2396,6 +2434,25 @@ footer {
         batchRow.quarantinedAt=new Date().toISOString();
         if (safeSave('lv_compliance_batches_v1', batchRows)) { renderMain(); showToast('Batch marked quarantined in local register.'); }
       }
+      return;
+    }
+    if (target.closest('#lvExportReportsCsv')) {
+      var repOrders = Array.isArray(state.orders) ? state.orders : [];
+      var repHead = ['Order No','Created At','Delivery Date','Customer','Area','Status','Payment Method','Order Value','Items'];
+      var repRows = repOrders.map(function(o){return [o.orderNumber,o.createdAt,o.date,o.customerName,o.area,o.status,o.payment,o.total,(o.items||[]).map(function(i){return (i.nameEn||i.nameHi)+' x'+i.qty;}).join(' | ')];});
+      downloadFile('lavaniyan-dairy-business-order-report.csv',[repHead.map(csvCell).join(',')].concat(repRows.map(function(row){return row.map(csvCell).join(',');})).join('\n'),'text/csv;charset=utf-8');
+      return;
+    }
+    if (target.closest('#lvExportReportsJson')) {
+      downloadFile('lavaniyan-dairy-business-reports-backup.json',JSON.stringify({
+        exportedAt:new Date().toISOString(),
+        note:'Local browser data snapshot; order value is not verified collected revenue.',
+        orders:state.orders,
+        suppliers:safeLoad('lv_compliance_suppliers_v1',[]),
+        temperatureLogs:safeLoad('lv_compliance_temp_logs_v1',[]),
+        batches:safeLoad('lv_compliance_batches_v1',[]),
+        stockMovements:safeLoad('lv_compliance_stock_moves_v1',[])
+      },null,2),'application/json');
       return;
     }
     if (target.closest('#lvExportStockBtn')) {
