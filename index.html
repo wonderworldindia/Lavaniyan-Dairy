@@ -1905,6 +1905,29 @@ footer {
       (lvTempLogs.length ? lvTempLogs.slice(-20).reverse().map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.unit)+'</td><td>'+esc(x.temp)+'</td><td>'+esc(x.batch||'—')+'</td><td>'+esc(x.note||'—')+'</td></tr>';}).join('') : '<tr><td colspan="5">No temperature readings saved yet.</td></tr>') +
       '</tbody></table></div><p class="panel-sub" style="margin-top:10px">Record readings at the frequency required for your products and applicable food-safety procedures. No generic temperature limit is prescribed here. These logs are stored in this browser only and are not automatically backed up or shared across devices.</p>' +
       '<button type="button" class="btn btn-sm" id="lvExportComplianceBtn" style="margin-top:10px">Export compliance registers (JSON)</button></section>';
+    // Batch and expiry register is separate from catalogue stock; it never changes product quantities.
+    var lvBatches = safeLoad('lv_compliance_batches_v1', []);
+    var todayIso = new Date().toISOString().slice(0,10);
+    var batchOptions = state.products.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.nameEn+' / '+p.nameHi)+' ('+esc(p.sku)+')</option>';}).join('');
+    var activeBatches = lvBatches.filter(function(b){return b.status !== 'quarantined' && b.status !== 'disposed';});
+    var expiredCount = activeBatches.filter(function(b){return b.expiry < todayIso;}).length;
+    var soonCount = activeBatches.filter(function(b){return b.expiry >= todayIso && b.expiry <= new Date(Date.now()+7*86400000).toISOString().slice(0,10);}).length;
+    var sortedBatches = lvBatches.slice().sort(function(a,b){return String(a.expiry).localeCompare(String(b.expiry));});
+    html += '<section class="panel" style="margin-top:14px"><div class="panel-head"><div><h3 class="panel-title">📦 Batch, Expiry & FEFO Register</h3><p class="panel-sub">Separate batch ledger. It does not alter catalogue stock, cart availability or order quantities.</p></div><span class="badge badge-out">Local only</span></div>' +
+      '<div class="stats-grid" style="margin-bottom:12px"><div class="stat-card"><b>'+activeBatches.length+'</b><span>Active batches</span></div><div class="stat-card"><b>'+soonCount+'</b><span>Expiring in 7 days</span></div><div class="stat-card"><b>'+expiredCount+'</b><span>Expired — quarantine now</span></div></div>' +
+      '<form id="lvBatchForm" class="form-grid">' +
+      '<div class="field"><label>Product *</label><select class="select" id="lvBatchProduct" required>'+batchOptions+'</select></div>' +
+      '<div class="field"><label>Batch / lot number *</label><input class="input" id="lvBatchCode" required maxlength="60" placeholder="Supplier batch / lot" /></div>' +
+      '<div class="field"><label>Quantity received *</label><input class="input" id="lvBatchQty" type="number" min="0.001" step="0.001" required /></div>' +
+      '<div class="field"><label>Unit *</label><input class="input" id="lvBatchUnit" required maxlength="20" placeholder="kg / L / pack" /></div>' +
+      '<div class="field"><label>Received date *</label><input class="input" id="lvBatchReceived" type="date" value="'+todayIso+'" required /></div>' +
+      '<div class="field"><label>Expiry / use-by date *</label><input class="input" id="lvBatchExpiry" type="date" min="'+todayIso+'" required /></div>' +
+      '<div class="field"><label>Supplier / invoice reference</label><input class="input" id="lvBatchSupplier" maxlength="100" placeholder="Supplier or invoice" /></div>' +
+      '<button class="btn btn-primary btn-sm" type="submit">Add batch record</button></form>' +
+      '<div style="overflow:auto;margin-top:14px"><table class="data-table"><thead><tr><th>Product / Batch</th><th>Qty</th><th>Received</th><th>Expiry</th><th>FEFO priority</th><th>Status / action</th></tr></thead><tbody>' +
+      (sortedBatches.length ? sortedBatches.map(function(b){var p=findProduct(b.productId);var expired=b.expiry<todayIso;var priority=expired?'EXPIRED':(b.expiry<=new Date(Date.now()+7*86400000).toISOString().slice(0,10)?'DUE SOON':'OK');return '<tr><td>'+esc(p?p.nameEn:b.productName)+'<div>'+esc(b.code)+'</div></td><td>'+esc(b.qty)+' '+esc(b.unit)+'</td><td>'+esc(b.received)+'</td><td>'+esc(b.expiry)+'</td><td>'+esc(priority)+'</td><td>'+esc(b.status)+(b.status==='quarantined'?'':' <button type="button" class="btn btn-xs" data-lv-quarantine="'+esc(b.id)+'">Quarantine</button>')+'</td></tr>';}).join('') : '<tr><td colspan="6">No batch records yet.</td></tr>') +
+      '</tbody></table></div><p class="panel-sub" style="margin-top:10px">FEFO means first-expiring, first-out. This screen only sorts and flags recorded batches; it does not enforce dispatch, block sales, or calculate remaining quantity. Verify each product's applicable date marking and safe shelf-life before use.</p>' +
+      '<button type="button" class="btn btn-sm" id="lvExportBatchesBtn" style="margin-top:8px">Export batch register (JSON)</button></section>';
     return html;
   }
 
@@ -2343,6 +2366,22 @@ footer {
     if (target.closest('#printPdfBtn') || target.closest('#printInvBtn')) { window.print(); return; }
     if (target.closest('#exportOrdersCsvBtn') || target.closest('#expOrdersCsvAdmin')) { exportOrdersCsv(); return; }
     if (target.closest('#expCsvBtn')) { exportCatalogCsv(); return; }
+    var quarantineBtn = target.closest('[data-lv-quarantine]');
+    if (quarantineBtn) {
+      var batchId = quarantineBtn.getAttribute('data-lv-quarantine');
+      var batchRows = safeLoad('lv_compliance_batches_v1', []);
+      var batchRow = batchRows.find(function(b){return b.id===batchId;});
+      if (batchRow && window.confirm('Quarantine this batch? This only changes its register status.')) {
+        batchRow.status='quarantined';
+        batchRow.quarantinedAt=new Date().toISOString();
+        if (safeSave('lv_compliance_batches_v1', batchRows)) { renderMain(); showToast('Batch marked quarantined in local register.'); }
+      }
+      return;
+    }
+    if (target.closest('#lvExportBatchesBtn')) {
+      downloadFile('lavaniyan-dairy-batch-expiry-register.json', JSON.stringify({exportedAt:new Date().toISOString(),batches:safeLoad('lv_compliance_batches_v1',[])},null,2),'application/json');
+      return;
+    }
     if (target.closest('#lvExportComplianceBtn')) {
       downloadFile('lavaniyan-dairy-compliance-registers.json', JSON.stringify({
         exportedAt: new Date().toISOString(),
@@ -2539,6 +2578,21 @@ footer {
           if (errEl) errEl.textContent = state.adminPinErr;
         }
       });
+      return;
+    }
+    if (form.id === 'lvBatchForm') {
+      ev.preventDefault();
+      var productId = document.getElementById('lvBatchProduct').value;
+      var product = findProduct(productId);
+      var received = document.getElementById('lvBatchReceived').value;
+      var expiry = document.getElementById('lvBatchExpiry').value;
+      var qty = Number(document.getElementById('lvBatchQty').value);
+      if (!product || !received || !expiry || expiry < received || !isFinite(qty) || qty <= 0) { showToast('Check product, quantity and batch dates.'); return; }
+      var batches = safeLoad('lv_compliance_batches_v1', []);
+      var code = document.getElementById('lvBatchCode').value.trim();
+      if (batches.some(function(b){return b.code.toLowerCase()===code.toLowerCase() && b.productId===productId;})) { showToast('This batch code already exists for this product.'); return; }
+      batches.push({id:'batch-'+Date.now().toString(36),productId:productId,productName:product.nameEn,code:code,qty:qty,unit:document.getElementById('lvBatchUnit').value.trim(),received:received,expiry:expiry,supplier:document.getElementById('lvBatchSupplier').value.trim(),status:'active',createdAt:new Date().toISOString()});
+      if (safeSave('lv_compliance_batches_v1', batches)) { renderMain(); showToast('Batch record saved locally.'); }
       return;
     }
     if (form.id === 'lvSupplierForm') {
