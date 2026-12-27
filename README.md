@@ -46,3 +46,5 @@ Entry point: index.html.
 - The website remains a standalone local-storage app. Compliance records added in this phase are readiness information only; they do not replace FoSCoS registration, statutory records, or professional verification.
 
 - Important: FSSAI's 18-Mar-2026 direction states that e-commerce entities listing food products and facilitating orders/transactions require Central License; resolve applicability before accepting online orders.
+
+- Local supplier and cold-storage registers are available in the Admin panel on the compliance-upgrade branch. Records remain in the current browser and require manual JSON export/secure backup.
