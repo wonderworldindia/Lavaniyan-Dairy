@@ -79,3 +79,10 @@ Implement after the owner confirms data fields and actual operating process:
 7. Merge/deploy to `main` only after explicit owner approval.
 
 **No legal compliance certification is made by this document or the website.**
+
+## Phase 2 — local compliance registers
+- Admin now includes a supplier register (supplier, product, invoice/reference and optional FSSAI reference entered only when verified).
+- Admin now includes a cold-storage temperature log (storage unit, reading, batch reference, notes and timestamp).
+- Both registers use separate browser localStorage keys and can be exported as a JSON file.
+- These are operational aids only, not statutory certification or a centrally backed-up record system. Owner must export and securely retain records; never enter unverified FSSAI IDs.
+- No temperature threshold is hard-coded; use product-specific applicable requirements and verified procedures.
