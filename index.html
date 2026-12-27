@@ -1802,9 +1802,9 @@ footer {
       '<ul style="margin:12px 0 0;padding-left:20px;color:var(--ink-muted);font-size:12.5px;line-height:1.7">' +
       '<li>FoSCoS 01-Apr-2026 table: Retailer and Wholesaler turnover below ₹1.5 crore fall in Registration band; owner-reported turnover is below ₹12 lakh. Confirm actual KOB selection in FoSCoS.</li>' +
       '<li>Cold-storage KOB applies where refrigerated/frozen food is stored in a refrigeration/freezing facility for further distribution. Confirm whether this is only in-shop stock storage or a separate onward-distribution facility.</li>' +
-      '<li>Dairy Units KOB includes handling/distribution of milk and milk products and expressly mentions Milk Vendors. This site lists food products and facilitates orders; FSSAI's 18-Mar-2026 direction says e-commerce entities listing food products and facilitating orders/transactions require Central License. Confirm the operator/entity classification in FoSCoS before public launch.</li>' +
+      '<li>Dairy Units KOB includes handling/distribution of milk and milk products and expressly mentions Milk Vendors. This site lists food products and facilitates orders; FSSAI's 18-Mar-2026 direction says e-commerce entities listing food products and facilitating orders/transactions require Central License. Confirm the operator/entity classification in FoSCoS before public launch. Treat this as a Central-License compliance gate; do not rely on low turnover alone.</li>' +
       '<li>Keep supplier invoices, sealed-pack label photographs, batch/lot, best-before/use-by, receiving date and cold-storage temperature logs.</li>' +
-      '</ul><p class="panel-sub" style="margin-top:10px">FSSAI number/certificate: not entered. GSTIN: not entered. No certificate is displayed until verified.</p></section>      '</div>';
+      '</ul><p class="panel-sub" style="margin-top:10px">FSSAI number/certificate: not entered. GSTIN: not entered. No certificate is displayed until verified.</p></section>' +\n      '</div>';
 
     if (state.confirmReset) {
       html += '<div class="confirm-bar"><span>' + esc(t('क्या आप सभी 30 डिफ़ॉल्ट उत्पाद व रेट वापस लाना चाहते हैं?', 'Restore all 30 default products and market rates?')) + '</span>' +
