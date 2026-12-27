@@ -2114,7 +2114,7 @@ footer {
       ];
     });
     var csv = [header.map(csvCell).join(',')].concat(rows.map(function(r) { return r.map(csvCell).join(','); })).join('\n');
-    downloadFile('kamal-doodh-bhandar-catalog.csv', csv, 'text/csv;charset=utf-8');
+    downloadFile('lavaniyan-dairy-catalog.csv', csv, 'text/csv;charset=utf-8');
   }
 
   function exportOrdersCsv() {
@@ -2306,12 +2306,12 @@ footer {
     if (target.closest('#exportOrdersCsvBtn') || target.closest('#expOrdersCsvAdmin')) { exportOrdersCsv(); return; }
     if (target.closest('#expCsvBtn')) { exportCatalogCsv(); return; }
     if (target.closest('#expJsonBtn')) {
-      downloadFile('kamal-doodh-bhandar-backup.json', JSON.stringify({ version: '2.0-standalone', exportedAt: new Date().toISOString(), products: state.products, orders: state.orders }, null, 2), 'application/json');
+      downloadFile('lavaniyan-dairy-backup.json', JSON.stringify({ version: '2.0-standalone', exportedAt: new Date().toISOString(), products: state.products, orders: state.orders }, null, 2), 'application/json');
       return;
     }
     if (target.closest('#expPromptsBtn') || target.closest('#dlPromptsBtn')) {
       var pr = state.products.map(function(p) { return { sku: p.sku, nameEn: p.nameEn, nameHi: p.nameHi, container: p.containerLabel, prompt: p.imagePrompt }; });
-      downloadFile('kamal-doodh-bhandar-30-prompts.json', JSON.stringify(pr, null, 2), 'application/json');
+      downloadFile('lavaniyan-dairy-product-image-prompts.json', JSON.stringify(pr, null, 2), 'application/json');
       return;
     }
     if (target.closest('#copyAllPromptsBtn')) {
@@ -2434,16 +2434,42 @@ footer {
         try {
           var parsed = JSON.parse(String(reader.result));
           var arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.products) ? parsed.products : null);
-          if (!arr || arr.length === 0) throw new Error('Invalid JSON');
+          if (!Array.isArray(arr) || arr.length === 0 || arr.length > 4000) throw new Error('Invalid product count');
+          var seenIds = Object.create(null);
+          var seenSkus = Object.create(null);
+          for (var pi = 0; pi < arr.length; pi++) {
+            var p = arr[pi];
+            if (!p || typeof p !== 'object' || !p.id || !p.sku || !p.nameHi || !p.nameEn || !Array.isArray(p.variants) || p.variants.length === 0) throw new Error('Invalid product record');
+            var pid = String(p.id).trim();
+            var skuKey = String(p.sku).trim().toLowerCase();
+            if (!pid || !skuKey || seenIds[pid] || seenSkus[skuKey]) throw new Error('Duplicate product identity');
+            seenIds[pid] = true; seenSkus[skuKey] = true;
+            for (var vi = 0; vi < p.variants.length; vi++) {
+              var v = p.variants[vi];
+              if (!v || !isFinite(Number(v.price)) || Number(v.price) <= 0 || !v.labelHi || !v.labelEn) throw new Error('Invalid variant');
+            }
+            if (p.photoUrl && !isSafeImgSrc(p.photoUrl)) throw new Error('Unsafe product image URL');
+          }
+          if (parsed && !Array.isArray(parsed) && parsed.orders != null && !Array.isArray(parsed.orders)) throw new Error('Invalid orders');
+          var oldProducts = state.products;
+          var oldOrders = state.orders;
+          if (!safeSave(KEYS.products, arr)) throw new Error('Could not save products');
           state.products = arr;
-          safeSave(KEYS.products, state.products);
-          if (Array.isArray(parsed.orders)) { state.orders = parsed.orders; safeSave(KEYS.orders, state.orders); }
+          if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.orders)) {
+            if (!safeSave(KEYS.orders, parsed.orders)) {
+              safeSave(KEYS.products, oldProducts);
+              state.products = oldProducts;
+              throw new Error('Could not save orders');
+            }
+            state.orders = parsed.orders;
+          }
           renderAll();
-          showToast(t('बैकअप सफलतापूर्वक लोड हुआ!', 'Backup imported successfully!'));
+          showToast(t('बैकअप सत्यापित करके लोड किया गया।', 'Backup validated and imported successfully.'));
         } catch (e) {
-          showToast(t('अमान्य JSON फ़ाइल।', 'Invalid JSON backup file.'));
+          showToast(t('बैकअप अमान्य है या सेव नहीं हो सका। पुराना डेटा सुरक्षित रखा गया।', 'Invalid backup or storage error. Existing data was preserved.'));
         }
       };
+      reader.onerror = function() { showToast(t('फ़ाइल पढ़ी नहीं जा सकी।', 'Could not read backup file.')); };
       reader.readAsText(tEl.files[0]);
       tEl.value = '';
     }
