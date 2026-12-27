@@ -4,7 +4,8 @@
 
 ## दुकान की जानकारी
 - **मालिक / Proprietor:** श्री रामवीर शर्मा (रम्मो) / Shri Ramveer Sharma (Rammo)
-- **मोबाइल और WhatsApp:** +91 9536745719
+- **मुख्य Calling और WhatsApp Order नंबर:** +91 90456 59912
+- **दूसरा संपर्क नंबर:** +91 95367 45719
 - **पता:** जगनेर रोड, आगरा, उत्तर प्रदेश, भारत / Jagner Road, Agra, Uttar Pradesh, India
 - **व्यवसाय:** थोक बिक्री, रिटेल बिक्री और शादी-पार्टी के bulk orders।
 
@@ -12,8 +13,9 @@
 खोआ/खोया, खड़ी (बोर्ड पर अंकित), दूध, दही, पनीर, सफेद मटर, मक्खन, मावा, छैना गोली, घी, ब्रेड, पापे (rusk/toast) और बिस्कुट।
 
 ## संपर्क और ऑर्डर
-- **Call:** +91 9536745719
-- **WhatsApp:** https://wa.me/919536745719
+- **मुख्य Call:** +91 90456 59912
+- **दूसरा Call:** +91 95367 45719
+- **WhatsApp Orders:** https://wa.me/919045659912
 - शादी एवं पार्टी के बड़े ऑर्डर WhatsApp/फोन पर बुक किए जा सकते हैं।
 
 ## वेबसाइट की सुविधाएँ
@@ -32,4 +34,4 @@ Powered by **Vishwa Tech Group**.
 ## GitHub Pages
 Repository: https://github.com/wonderworldindia/Lavaniyan-Dairy  
 Publishing source: **main** branch, **/(root)** folder.  
-Entry point: `index.html`.
+Entry point: index.html.
