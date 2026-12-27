@@ -2306,12 +2306,12 @@ footer {
     if (target.closest('#exportOrdersCsvBtn') || target.closest('#expOrdersCsvAdmin')) { exportOrdersCsv(); return; }
     if (target.closest('#expCsvBtn')) { exportCatalogCsv(); return; }
     if (target.closest('#expJsonBtn')) {
-      downloadFile('kamal-doodh-bhandar-backup.json', JSON.stringify({ version: '2.0-standalone', exportedAt: new Date().toISOString(), products: state.products, orders: state.orders }, null, 2), 'application/json');
+      downloadFile('lavaniyan-dairy-backup.json', JSON.stringify({ version: '2.0-standalone', exportedAt: new Date().toISOString(), products: state.products, orders: state.orders }, null, 2), 'application/json');
       return;
     }
     if (target.closest('#expPromptsBtn') || target.closest('#dlPromptsBtn')) {
       var pr = state.products.map(function(p) { return { sku: p.sku, nameEn: p.nameEn, nameHi: p.nameHi, container: p.containerLabel, prompt: p.imagePrompt }; });
-      downloadFile('kamal-doodh-bhandar-30-prompts.json', JSON.stringify(pr, null, 2), 'application/json');
+      downloadFile('lavaniyan-dairy-product-image-prompts.json', JSON.stringify(pr, null, 2), 'application/json');
       return;
     }
     if (target.closest('#copyAllPromptsBtn')) {
