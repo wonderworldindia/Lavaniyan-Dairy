@@ -44,3 +44,5 @@ Entry point: index.html.
 - The official FoSCoS KOB eligibility table updated 01-Apr-2026 lists Registration up to ₹1.5 crore for Retailer and Wholesaler. However, the final KOB selection must be checked for the actual milk-vendor/dairy-unit activity, any separate cold-storage facility, and whether the online ordering flow falls under E-Commerce (listed as Central License without a turnover threshold).
 - See [COMPLIANCE_UPGRADE_PLAN.md](./COMPLIANCE_UPGRADE_PLAN.md) for the official-source-based classification checks and phased implementation plan.
 - The website remains a standalone local-storage app. Compliance records added in this phase are readiness information only; they do not replace FoSCoS registration, statutory records, or professional verification.
+
+- Important: FSSAI's 18-Mar-2026 direction states that e-commerce entities listing food products and facilitating orders/transactions require Central License; resolve applicability before accepting online orders.
