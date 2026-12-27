@@ -1375,9 +1375,9 @@ footer {
   function buildItemShareUrl(p, v) {
     var txt = t(
       'लवानियां डेयरी — ' + p.nameHi + ' (' + v.labelHi + ')\nरेट: ₹' + v.price + (v.mrp > v.price ? ' (MRP ₹' + v.mrp + ')' : '') +
-      '\n' + p.descHi + '\nऑर्डर / कॉल: ' + BRAND.phone + ' / ' + BRAND.phoneSecondary,
+      '\n' + p.descHi + '\nऑर्डर / कॉल: ' + BRAND.phone,
       'Lavaniyan Dairy — ' + p.nameEn + ' (' + v.labelEn + ')\nPrice: ₹' + v.price + (v.mrp > v.price ? ' (MRP ₹' + v.mrp + ')' : '') +
-      '\n' + p.descEn + '\nOrder / Call: ' + BRAND.phone + ' / ' + BRAND.phoneSecondary
+      '\n' + p.descEn + '\nOrder / Call: ' + BRAND.phone
     );
     return 'https://wa.me/' + BRAND.whatsapp + '?text=' + encodeURIComponent(txt);
   }
@@ -1923,7 +1923,7 @@ footer {
       '<div class="print-banner">' +
       '<h2>' + esc(BRAND.brandName) + ' — ' + esc(t('डेयरी प्रोडक्ट्स रेट लिस्ट', 'Dairy Products Hub')) + '</h2>' +
       '<div style="font-size:12.5px">' + esc(BRAND.poweredBy) + ' · ' + esc(BRAND.guideEn) + '</div>' +
-      '<div style="font-size:12.5px;margin-top:3px">Call: +91 ' + esc(BRAND.phone) + ' / ' + esc(BRAND.phoneSecondary) + ' · WhatsApp: +91 9536745719 · ' + esc(BRAND.email) + ' · ' + esc(BRAND.website) + '</div>' +
+      '<div style="font-size:12.5px;margin-top:3px">Call: +91 ' + esc(BRAND.phone) + ' · WhatsApp: +91 9536745719 · ' + esc(BRAND.email) + ' · ' + esc(BRAND.website) + '</div>' +
       '</div>' +
       '<div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:10px">' + esc(t(BRAND.regionHi, BRAND.regionEn)) + ' · ' + esc(t(BRAND.addressHi, BRAND.addressEn)) + ' · Total: ' + state.products.length + ' · Updated: ' + esc(todayStr) + '</div>' +
       '<div class="table-wrap"><table><thead><tr>' +
@@ -2062,7 +2062,7 @@ footer {
         '<div class="modal-body">' +
         '<div class="print-sheet">' +
         '<div class="print-banner" style="padding:12px 14px"><h2 style="font-size:19px">' + esc(BRAND.brandName) + ' (' + esc(t('लवानियां डेयरी', 'Agra')) + ')</h2>' +
-        '<div style="font-size:12px">' + esc(t(BRAND.addressHi, BRAND.addressEn)) + ' · ' + esc(BRAND.phone) + ' / ' + esc(BRAND.phoneSecondary) + '</div></div>' +
+        '<div style="font-size:12px">' + esc(t(BRAND.addressHi, BRAND.addressEn)) + ' · ' + esc(BRAND.phone) + '</div></div>' +
         '<div style="font-size:12.5px;margin-bottom:10px">' +
         '<strong>' + esc(t('ऑर्डर नं.:', 'Order No:')) + '</strong> ' + esc(o.orderNumber) + '<br/>' +
         '<strong>' + esc(t('ग्राहक:', 'Customer:')) + '</strong> ' + esc(o.customerName) + ' (' + esc(o.customerPhone) + ')<br/>' +
