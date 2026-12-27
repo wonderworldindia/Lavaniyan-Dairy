@@ -1964,7 +1964,6 @@ footer {
     var monthlyOrders=reportOrders.filter(function(o){var d=reportDate(o);return d&&d>=monthStart;});
     var deliveredOrders=reportOrders.filter(function(o){return o.status==='delivered';});
     var activeBatchRows=reportBatches.map(function(b){var delta=reportMoves.filter(function(m){return m.batchId===b.id;}).reduce(function(n,m){return n+(typeof m.delta==='number'?m.delta:(m.type==='in'?Number(m.qty):-Number(m.qty)));},0);return {batch:b,balance:Number(b.qty)+delta};});
-    var wasteQty=reportMoves.filter(function(m){return m.type==='waste'||m.type==='damaged';}).reduce(function(n,m){return n+(Number(m.qty)||0);},0);
     var expiredBatches=reportBatches.filter(function(b){return b.expiry && b.expiry<new Date().toISOString().slice(0,10) && b.status!=='disposed';});
     html += '<section class="panel" style="margin-top:14px"><div class="panel-head"><div><h3 class="panel-title">📈 Business Dashboard & Reports</h3><p class="panel-sub">Read-only summary from this browser’s saved orders and compliance registers. No cloud aggregation.</p></div><span class="badge badge-out">Local report</span></div>' +
       '<div class="stats-grid">' +
@@ -1974,8 +1973,8 @@ footer {
       '<div class="stat-card"><b>₹'+reportSum(weeklyOrders).toFixed(2)+'</b><span>Last 7 days order value</span></div>' +
       '<div class="stat-card"><b>₹'+reportSum(monthlyOrders).toFixed(2)+'</b><span>This month order value</span></div>' +
       '<div class="stat-card"><b>'+deliveredOrders.length+'</b><span>Delivered orders (not payment-confirmed)</span></div>' +
-      '<div class="stat-card"><b>'+activeBatchRows.reduce(function(n,r){return n+Math.max(0,r.balance);},0).toFixed(2)+'</b><span>Recorded batch balance (mixed units)</span></div>' +
-      '<div class="stat-card"><b>'+wasteQty.toFixed(2)+'</b><span>Wastage + damage qty (mixed units)</span></div>' +
+      '<div class="stat-card"><b>'+activeBatchRows.filter(function(r){return r.balance>0;}).length+'</b><span>Batches with positive balance</span></div>' +
+      '<div class="stat-card"><b>'+reportMoves.filter(function(m){return m.type===\'waste\'||m.type===\'damaged\';}).length+'</b><span>Wastage / damage entries</span></div>' +
       '</div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Report / metric</th><th>Value</th><th>Interpretation</th></tr></thead><tbody>' +
       '<tr><td>Supplier records</td><td>'+reportSuppliers.length+'</td><td>Supplier register entries only; not purchase totals</td></tr>' +
       '<tr><td>Expired batch records</td><td>'+expiredBatches.length+'</td><td>Records with expiry date before today; check status physically</td></tr>' +
