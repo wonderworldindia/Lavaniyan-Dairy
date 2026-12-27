@@ -86,3 +86,10 @@ Implement after the owner confirms data fields and actual operating process:
 - Both registers use separate browser localStorage keys and can be exported as a JSON file.
 - These are operational aids only, not statutory certification or a centrally backed-up record system. Owner must export and securely retain records; never enter unverified FSSAI IDs.
 - No temperature threshold is hard-coded; use product-specific applicable requirements and verified procedures.
+
+## Phase 3 — batch, expiry and FEFO register
+- Added a separate batch ledger with product, lot/batch code, quantity/unit, received date, expiry date and supplier/invoice reference.
+- The ledger sorts records by expiry (FEFO view), flags expired and next-seven-day records, and permits marking a batch as quarantined.
+- Already-expired batches can be recorded so they can be identified and quarantined; the register does not itself authorize sale or disposal.
+- Batch records are stored in a separate browser-local key and can be exported as JSON.
+- This is not live inventory: it does not decrement quantities, block checkout, update catalogue availability, or enforce FEFO dispatch. Existing product/order records are unchanged.
