@@ -1,13 +1,35 @@
-# Lavaniyan Dairy
+# लवानियां डेयरी | Lavaniyan Dairy
 
-Independent website for Lavaniyan Dairy (लवानियाँ डेयरी).
+**लवानियां डेयरी** एक थोक एवं रिटेल डेयरी और किराना उत्पाद केंद्र है।
 
-- Owner: Shri Ramveer Sharma (Rammo)
-- Location: Jagner Road, Agra, Uttar Pradesh
-- Contact / WhatsApp: +91 9536745719
-- Wholesale, retail and bulk orders for weddings and parties.
+## दुकान की जानकारी
+- **मालिक / Proprietor:** श्री रामवीर शर्मा (रम्मो) / Shri Ramveer Sharma (Rammo)
+- **मोबाइल और WhatsApp:** +91 9536745719
+- **पता:** जगनेर रोड, आगरा, उत्तर प्रदेश, भारत / Jagner Road, Agra, Uttar Pradesh, India
+- **व्यवसाय:** थोक बिक्री, रिटेल बिक्री और शादी-पार्टी के bulk orders।
 
-Powered by Vishwa Tech Group.
+## उपलब्ध उत्पाद
+खोआ/खोया, खड़ी (बोर्ड पर अंकित), दूध, दही, पनीर, सफेद मटर, मक्खन, मावा, छैना गोली, घी, ब्रेड, पापे (rusk/toast) और बिस्कुट।
+
+## संपर्क और ऑर्डर
+- **Call:** +91 9536745719
+- **WhatsApp:** https://wa.me/919536745719
+- शादी एवं पार्टी के बड़े ऑर्डर WhatsApp/फोन पर बुक किए जा सकते हैं।
+
+## वेबसाइट की सुविधाएँ
+- Hindi / English interface
+- Product catalogue, variants and rate display
+- Cart, coupon and delivery information
+- WhatsApp order hand-off
+- Local order history, printable invoice and CSV export
+- JSON backup and validated import
+- Owner panel for local catalogue/rate editing
+
+**ध्यान दें:** मौजूदा standalone app में order history और catalogue edits इस browser/device के local storage में सेव होते हैं। यह स्वतः cloud sync या centralized multi-device order database नहीं है। वेबसाइट में कोई भी कीमत/स्टॉक तभी अंतिम माना जाए जब दुकान से पुष्टि हो।
+
+Powered by **Vishwa Tech Group**.
 
 ## GitHub Pages
-Enable Pages from **Settings → Pages → Deploy from a branch → main → /(root)**. The site entry point is `index.html`.
+Repository: https://github.com/wonderworldindia/Lavaniyan-Dairy  
+Publishing source: **main** branch, **/(root)** folder.  
+Entry point: `index.html`.
