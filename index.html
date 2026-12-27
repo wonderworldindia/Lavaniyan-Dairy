@@ -1881,6 +1881,30 @@ footer {
       '<button type="submit" class="btn btn-purple btn-sm">' + esc(t('पिन अपडेट करें', 'Update PIN')) + '</button>' +
       '</form></div>';
 
+    // Compliance operational registers — browser-local only; not a central statutory record system.
+    var lvSuppliers = safeLoad('lv_compliance_suppliers_v1', []);
+    var lvTempLogs = safeLoad('lv_compliance_temp_logs_v1', []);
+    html += '<section class="panel" style="margin-top:14px"><div class="panel-head"><div><h3 class="panel-title">📋 Supplier & Cold-Storage Registers</h3><p class="panel-sub">Local browser records only. Export regularly; do not store sensitive IDs here.</p></div><span class="badge badge-out">Local only</span></div>' +
+      '<form id="lvSupplierForm" class="form-grid" style="margin-bottom:14px">' +
+      '<div class="field"><label>Supplier / vendor name *</label><input class="input" id="lvSupName" required maxlength="100" placeholder="Supplier name" /></div>' +
+      '<div class="field"><label>Contact (optional)</label><input class="input" id="lvSupContact" maxlength="40" placeholder="Phone / email" /></div>' +
+      '<div class="field"><label>Product supplied *</label><input class="input" id="lvSupProduct" required maxlength="100" placeholder="Milk / paneer / packaged goods" /></div>' +
+      '<div class="field"><label>Invoice / reference</label><input class="input" id="lvSupInvoice" maxlength="60" placeholder="Invoice number" /></div>' +
+      '<div class="field"><label>FSSAI number (only if verified)</label><input class="input" id="lvSupFssai" maxlength="30" placeholder="Leave blank if unverified" /></div>' +
+      '<button class="btn btn-primary btn-sm" type="submit">Save supplier record</button></form>' +
+      '<div style="overflow:auto"><table class="data-table"><thead><tr><th>Supplier</th><th>Product</th><th>Invoice</th><th>FSSAI ref</th><th>Added</th></tr></thead><tbody>' +
+      (lvSuppliers.length ? lvSuppliers.slice(-20).reverse().map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.product)+'</td><td>'+esc(x.invoice||'—')+'</td><td>'+esc(x.fssai||'Not entered')+'</td><td>'+esc(x.date)+'</td></tr>';}).join('') : '<tr><td colspan="5">No supplier records saved yet.</td></tr>') +
+      '</tbody></table></div>' +
+      '<form id="lvTempForm" class="form-grid" style="margin-top:18px">' +
+      '<div class="field"><label>Storage unit *</label><input class="input" id="lvTempUnit" required maxlength="60" placeholder="Fridge 1 / Deep freezer" /></div>' +
+      '<div class="field"><label>Temperature (°C) *</label><input class="input" id="lvTempValue" type="number" step="0.1" min="-80" max="80" required /></div>' +
+      '<div class="field"><label>Product / batch reference</label><input class="input" id="lvTempBatch" maxlength="80" placeholder="Product / batch" /></div>' +
+      '<div class="field"><label>Action / notes</label><input class="input" id="lvTempNote" maxlength="180" placeholder="Normal / corrective action / power issue" /></div>' +
+      '<button class="btn btn-primary btn-sm" type="submit">Save temperature log</button></form>' +
+      '<div style="overflow:auto"><table class="data-table"><thead><tr><th>Date & time</th><th>Unit</th><th>°C</th><th>Batch</th><th>Notes</th></tr></thead><tbody>' +
+      (lvTempLogs.length ? lvTempLogs.slice(-20).reverse().map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.unit)+'</td><td>'+esc(x.temp)+'</td><td>'+esc(x.batch||'—')+'</td><td>'+esc(x.note||'—')+'</td></tr>';}).join('') : '<tr><td colspan="5">No temperature readings saved yet.</td></tr>') +
+      '</tbody></table></div><p class="panel-sub" style="margin-top:10px">Record readings at the frequency required for your products and applicable food-safety procedures. No generic temperature limit is prescribed here. These logs are stored in this browser only and are not automatically backed up or shared across devices.</p>' +
+      '<button type="button" class="btn btn-sm" id="lvExportComplianceBtn" style="margin-top:10px">Export compliance registers (JSON)</button></section>';
     return html;
   }
 
@@ -2319,6 +2343,14 @@ footer {
     if (target.closest('#printPdfBtn') || target.closest('#printInvBtn')) { window.print(); return; }
     if (target.closest('#exportOrdersCsvBtn') || target.closest('#expOrdersCsvAdmin')) { exportOrdersCsv(); return; }
     if (target.closest('#expCsvBtn')) { exportCatalogCsv(); return; }
+    if (target.closest('#lvExportComplianceBtn')) {
+      downloadFile('lavaniyan-dairy-compliance-registers.json', JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        suppliers: safeLoad('lv_compliance_suppliers_v1', []),
+        coldStorageTemperatureLogs: safeLoad('lv_compliance_temp_logs_v1', [])
+      }, null, 2), 'application/json');
+      return;
+    }
     if (target.closest('#expJsonBtn')) {
       downloadFile('lavaniyan-dairy-backup.json', JSON.stringify({ version: '2.0-standalone', exportedAt: new Date().toISOString(), products: state.products, orders: state.orders }, null, 2), 'application/json');
       return;
@@ -2507,6 +2539,35 @@ footer {
           if (errEl) errEl.textContent = state.adminPinErr;
         }
       });
+      return;
+    }
+    if (form.id === 'lvSupplierForm') {
+      ev.preventDefault();
+      var suppliers = safeLoad('lv_compliance_suppliers_v1', []);
+      suppliers.push({
+        name: (document.getElementById('lvSupName').value || '').trim(),
+        contact: (document.getElementById('lvSupContact').value || '').trim(),
+        product: (document.getElementById('lvSupProduct').value || '').trim(),
+        invoice: (document.getElementById('lvSupInvoice').value || '').trim(),
+        fssai: (document.getElementById('lvSupFssai').value || '').trim(),
+        date: new Date().toLocaleString()
+      });
+      if (safeSave('lv_compliance_suppliers_v1', suppliers)) { renderMain(); showToast('Supplier record saved in this browser.'); }
+      return;
+    }
+    if (form.id === 'lvTempForm') {
+      ev.preventDefault();
+      var temp = Number(document.getElementById('lvTempValue').value);
+      if (!isFinite(temp) || temp < -80 || temp > 80) { showToast('Enter a valid temperature reading.'); return; }
+      var logs = safeLoad('lv_compliance_temp_logs_v1', []);
+      logs.push({
+        unit: (document.getElementById('lvTempUnit').value || '').trim(),
+        temp: temp,
+        batch: (document.getElementById('lvTempBatch').value || '').trim(),
+        note: (document.getElementById('lvTempNote').value || '').trim(),
+        date: new Date().toLocaleString()
+      });
+      if (safeSave('lv_compliance_temp_logs_v1', logs)) { renderMain(); showToast('Temperature reading saved in this browser.'); }
       return;
     }
     if (form.id === 'changePinForm') {
