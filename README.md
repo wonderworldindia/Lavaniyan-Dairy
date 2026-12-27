@@ -50,3 +50,5 @@ Entry point: index.html.
 - Local supplier and cold-storage registers are available in the Admin panel on the compliance-upgrade branch. Records remain in the current browser and require manual JSON export/secure backup.
 
 - Admin also provides a separate local batch/expiry/FEFO register with quarantine marking and JSON export. It does not alter live stock or block orders.
+
+- Admin includes a separate local stock movement/reconciliation ledger for batch-wise outward, wastage, damaged/loss and corrections; it does not mutate live catalogue stock or orders.
