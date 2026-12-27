@@ -32,6 +32,17 @@ Official sources:
 - FSSAI order dated 13-Mar-2026, effective 01-Apr-2026: https://www.fssai.gov.in/docs/whatsnew/advisories-orders/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf
 - FoSCoS portal and current KOB/application workflow: https://foscos.fssai.gov.in/
 
+### E-Commerce operational duties to include before enabling online orders
+Because the website is the shop's own product-listing and order-facilitation channel, the FSSAI e-commerce requirements need a dedicated checklist:
+- Central License assessment for the e-commerce KOB at the head/registered office; do not treat low turnover as an exemption.
+- Display the valid FSSAI licence/registration details of the relevant seller/FBO only after verification.
+- Make mandatory food information available to the customer before purchase; retain clear principal-display-panel images for sealed pre-packed goods.
+- Apply the applicable e-commerce shelf-life rule at delivery (30% of shelf life or 45 days before expiry, as applicable under the FSSAI direction), and document exceptions/interpretation for relevant fresh food categories with the authority.
+- Ensure safe last-mile handling and trained delivery personnel where delivery is undertaken.
+- Keep supplier/FBO compliance evidence and traceability records.
+
+**Interim safety recommendation:** Do not activate or promote the site's online order-facilitation feature until the Central E-Commerce KOB requirement and the shop's own seller KOBs have been confirmed and the required valid licence(s) are in place. This is a compliance recommendation, not a code-level checkout shutdown in this PR.
+
 ## 3. Website implementation already started on a non-main branch
 - Added an admin Compliance Readiness Centre.
 - Shows FSSAI status as **Not Verified**.
