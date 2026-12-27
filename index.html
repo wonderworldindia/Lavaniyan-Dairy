@@ -1928,6 +1928,25 @@ footer {
       (sortedBatches.length ? sortedBatches.map(function(b){var p=findProduct(b.productId);var expired=b.expiry<todayIso;var priority=expired?'EXPIRED':(b.expiry<=new Date(Date.now()+7*86400000).toISOString().slice(0,10)?'DUE SOON':'OK');return '<tr><td>'+esc(p?p.nameEn:b.productName)+'<div>'+esc(b.code)+'</div></td><td>'+esc(b.qty)+' '+esc(b.unit)+'</td><td>'+esc(b.received)+'</td><td>'+esc(b.expiry)+'</td><td>'+esc(priority)+'</td><td>'+esc(b.status)+(b.status==='quarantined'?'':' <button type="button" class="btn btn-xs" data-lv-quarantine="'+esc(b.id)+'">Quarantine</button>')+'</td></tr>';}).join('') : '<tr><td colspan="6">No batch records yet.</td></tr>') +
       '</tbody></table></div><p class="panel-sub" style="margin-top:10px">FEFO means first-expiring, first-out. This screen only sorts and flags recorded batches; it does not enforce dispatch, block sales, or calculate remaining quantity. Verify each product's applicable date marking and safe shelf-life before use.</p>' +
       '<button type="button" class="btn btn-sm" id="lvExportBatchesBtn" style="margin-top:8px">Export batch register (JSON)</button></section>';
+    // Independent stock movement ledger: opening quantity comes from batch.qty; movements never mutate catalogue stock.
+    var stockMoves = safeLoad('lv_compliance_stock_moves_v1', []);
+    var stockRows = lvBatches.map(function(b){
+      var moved = stockMoves.filter(function(m){return m.batchId===b.id;}).reduce(function(sum,m){return sum + (m.type==='in'?Number(m.qty):-Number(m.qty));},0);
+      return {batch:b,balance:Number(b.qty)+moved};
+    });
+    var batchSelect = lvBatches.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.productName)+' — '+esc(b.code)+'</option>';}).join('');
+    var moveTypes = '<option value="out">Sale / outward</option><option value="waste">Wastage</option><option value="damaged">Damaged / loss</option><option value="adjust">Correction (positive or negative)</option>';
+    html += '<section class="panel" style="margin-top:14px"><div class="panel-head"><div><h3 class="panel-title">📊 Stock Movement & Reconciliation</h3><p class="panel-sub">Independent batch ledger. Opening quantity = batch received quantity; movements adjust this register only.</p></div><span class="badge badge-out">Local only</span></div>' +
+      '<div class="stats-grid"><div class="stat-card"><b>'+stockRows.filter(function(r){return r.balance>0;}).length+'</b><span>Batches with balance</span></div><div class="stat-card"><b>'+stockMoves.length+'</b><span>Movement entries</span></div></div>' +
+      '<form id="lvStockMoveForm" class="form-grid"><div class="field"><label>Batch *</label><select class="select" id="lvMoveBatch" required>'+batchSelect+'</select></div>' +
+      '<div class="field"><label>Movement type *</label><select class="select" id="lvMoveType" required>'+moveTypes+'</select></div>' +
+      '<div class="field"><label>Quantity *</label><input class="input" id="lvMoveQty" type="number" min="0.001" step="0.001" required /></div>' +
+      '<div class="field"><label>Reason / reference *</label><input class="input" id="lvMoveReason" maxlength="160" required placeholder="Bill no., wastage reason, count correction" /></div>' +
+      '<button class="btn btn-primary btn-sm" type="submit">Save stock movement</button></form>' +
+      '<div style="overflow:auto;margin-top:12px"><table class="data-table"><thead><tr><th>Product / Batch</th><th>Opening</th><th>In / Out</th><th>Balance</th><th>Status</th></tr></thead><tbody>' +
+      (stockRows.length?stockRows.map(function(r){return '<tr><td>'+esc(r.batch.productName)+'<div>'+esc(r.batch.code)+'</div></td><td>'+esc(r.batch.qty)+' '+esc(r.batch.unit)+'</td><td>'+esc(stockMoves.filter(function(m){return m.batchId===r.batch.id;}).length)+' entries</td><td><b>'+esc(r.balance)+' '+esc(r.batch.unit)+'</b></td><td>'+esc(r.batch.status)+'</td></tr>';}).join(''):'<tr><td colspan="5">Add a batch before recording stock movements.</td></tr>') +
+      '</tbody></table></div><p class="panel-sub" style="margin-top:10px">Negative balances are blocked. Sale/outward is blocked for expired or quarantined batches. Corrections require a reason; keep source bills and physical counts for reconciliation.</p>' +
+      '<button type="button" class="btn btn-sm" id="lvExportStockBtn" style="margin-top:8px">Export stock ledger (JSON)</button></section>';
     return html;
   }
 
@@ -2378,6 +2397,10 @@ footer {
       }
       return;
     }
+    if (target.closest('#lvExportStockBtn')) {
+      downloadFile('lavaniyan-dairy-stock-ledger.json', JSON.stringify({exportedAt:new Date().toISOString(),batches:safeLoad('lv_compliance_batches_v1',[]),movements:safeLoad('lv_compliance_stock_moves_v1',[])},null,2),'application/json');
+      return;
+    }
     if (target.closest('#lvExportBatchesBtn')) {
       downloadFile('lavaniyan-dairy-batch-expiry-register.json', JSON.stringify({exportedAt:new Date().toISOString(),batches:safeLoad('lv_compliance_batches_v1',[])},null,2),'application/json');
       return;
@@ -2578,6 +2601,25 @@ footer {
           if (errEl) errEl.textContent = state.adminPinErr;
         }
       });
+      return;
+    }
+    if (form.id === 'lvStockMoveForm') {
+      ev.preventDefault();
+      var batchId = document.getElementById('lvMoveBatch').value;
+      var type = document.getElementById('lvMoveType').value;
+      var qty = Number(document.getElementById('lvMoveQty').value);
+      var reason = document.getElementById('lvMoveReason').value.trim();
+      var batchList = safeLoad('lv_compliance_batches_v1', []);
+      var batch = batchList.find(function(b){return b.id===batchId;});
+      var moves = safeLoad('lv_compliance_stock_moves_v1', []);
+      var balance = batch ? Number(batch.qty) + moves.filter(function(m){return m.batchId===batchId;}).reduce(function(sum,m){return sum+(m.type==='in'?Number(m.qty):-Number(m.qty));},0) : 0;
+      if (!batch || !isFinite(qty) || qty<=0 || !reason) { showToast('Enter a valid batch, quantity and reason.'); return; }
+      if ((type==='out' || type==='waste' || type==='damaged') && (batch.status==='quarantined' || batch.status==='disposed' || batch.expiry < new Date().toISOString().slice(0,10))) { showToast('Expired / quarantined / disposed batch cannot be issued.'); return; }
+      var delta = type==='adjust' ? qty : -qty;
+      if (type==='adjust' && document.getElementById('lvMoveReason').value.trim().toLowerCase().indexOf('add:')===0) delta=qty;
+      if (balance+delta < -0.000001) { showToast('Movement rejected: balance cannot become negative.'); return; }
+      moves.push({id:'move-'+Date.now().toString(36),batchId:batchId,type:type,qty:qty,delta:delta,reason:reason,createdAt:new Date().toISOString()});
+      if (safeSave('lv_compliance_stock_moves_v1',moves)) { renderMain(); showToast('Stock movement saved locally.'); }
       return;
     }
     if (form.id === 'lvBatchForm') {
