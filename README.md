@@ -54,3 +54,13 @@ Entry point: index.html.
 - Admin includes a separate local stock movement/reconciliation ledger for batch-wise outward, wastage, damaged/loss and corrections; it does not mutate live catalogue stock or orders.
 
 - Admin includes a separate local stock movement/reconciliation ledger for batch-wise outward, wastage, damaged/loss and corrections; it does not mutate live catalogue stock or orders.
+
+
+## Phase 5 — local business dashboard and reports
+- Added a read-only Admin dashboard using the orders and compliance registers already stored in this browser.
+- Shows order counts and order-value summaries for today, the last seven days and the current calendar month, plus delivered-order count, supplier-register count, batch balance and recorded wastage/damage quantity.
+- Exports the saved order list as CSV and a JSON snapshot of orders, supplier records, temperature logs, batches and stock movements.
+- **Order value is not collected revenue.** All order statuses are included in period totals; cancelled orders can therefore remain in those totals and must be reviewed by status. A delivered status does not prove payment receipt.
+- Purchase cost, stock valuation and profit are shown as unavailable because consistent purchase-cost and expense data are not recorded. No profit is estimated or invented.
+- Batch quantities can have different units; the combined quantity display is only a record count/ledger sum and is not a valid single-unit stock valuation.
+- Reports are device/browser-local and do not aggregate across devices. This phase does not change catalogue stock, prices, checkout, orders or dispatch.
