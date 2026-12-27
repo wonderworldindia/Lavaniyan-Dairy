@@ -1931,7 +1931,7 @@ footer {
     // Independent stock movement ledger: opening quantity comes from batch.qty; movements never mutate catalogue stock.
     var stockMoves = safeLoad('lv_compliance_stock_moves_v1', []);
     var stockRows = lvBatches.map(function(b){
-      var moved = stockMoves.filter(function(m){return m.batchId===b.id;}).reduce(function(sum,m){return sum + (m.type==='in'?Number(m.qty):-Number(m.qty));},0);
+      var moved = stockMoves.filter(function(m){return m.batchId===b.id;}).reduce(function(sum,m){return sum + (typeof m.delta==='number'?m.delta:(m.type==='in'?Number(m.qty):-Number(m.qty)));},0);
       return {batch:b,balance:Number(b.qty)+moved};
     });
     var batchSelect = lvBatches.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.productName)+' — '+esc(b.code)+'</option>';}).join('');
@@ -1940,6 +1940,7 @@ footer {
       '<div class="stats-grid"><div class="stat-card"><b>'+stockRows.filter(function(r){return r.balance>0;}).length+'</b><span>Batches with balance</span></div><div class="stat-card"><b>'+stockMoves.length+'</b><span>Movement entries</span></div></div>' +
       '<form id="lvStockMoveForm" class="form-grid"><div class="field"><label>Batch *</label><select class="select" id="lvMoveBatch" required>'+batchSelect+'</select></div>' +
       '<div class="field"><label>Movement type *</label><select class="select" id="lvMoveType" required>'+moveTypes+'</select></div>' +
+      '<div class="field"><label>Correction direction</label><select class="select" id="lvMoveDirection"><option value="minus">Decrease</option><option value="plus">Increase</option></select></div>' +
       '<div class="field"><label>Quantity *</label><input class="input" id="lvMoveQty" type="number" min="0.001" step="0.001" required /></div>' +
       '<div class="field"><label>Reason / reference *</label><input class="input" id="lvMoveReason" maxlength="160" required placeholder="Bill no., wastage reason, count correction" /></div>' +
       '<button class="btn btn-primary btn-sm" type="submit">Save stock movement</button></form>' +
@@ -2612,11 +2613,11 @@ footer {
       var batchList = safeLoad('lv_compliance_batches_v1', []);
       var batch = batchList.find(function(b){return b.id===batchId;});
       var moves = safeLoad('lv_compliance_stock_moves_v1', []);
-      var balance = batch ? Number(batch.qty) + moves.filter(function(m){return m.batchId===batchId;}).reduce(function(sum,m){return sum+(m.type==='in'?Number(m.qty):-Number(m.qty));},0) : 0;
+      var balance = batch ? Number(batch.qty) + moves.filter(function(m){return m.batchId===batchId;}).reduce(function(sum,m){return sum+(typeof m.delta==='number'?m.delta:(m.type==='in'?Number(m.qty):-Number(m.qty)));},0) : 0;
       if (!batch || !isFinite(qty) || qty<=0 || !reason) { showToast('Enter a valid batch, quantity and reason.'); return; }
-      if ((type==='out' || type==='waste' || type==='damaged') && (batch.status==='quarantined' || batch.status==='disposed' || batch.expiry < new Date().toISOString().slice(0,10))) { showToast('Expired / quarantined / disposed batch cannot be issued.'); return; }
-      var delta = type==='adjust' ? qty : -qty;
-      if (type==='adjust' && document.getElementById('lvMoveReason').value.trim().toLowerCase().indexOf('add:')===0) delta=qty;
+      if (type==='out' && (batch.status==='quarantined' || batch.status==='disposed' || batch.expiry < new Date().toISOString().slice(0,10))) { showToast('Expired / quarantined / disposed batch cannot be sold or issued.'); return; }
+      if (batch.status==='disposed' && type!=='adjust') { showToast('Disposed batch is locked.'); return; }
+      var delta = type==='adjust' ? (document.getElementById('lvMoveDirection').value==='plus'?qty:-qty) : -qty;
       if (balance+delta < -0.000001) { showToast('Movement rejected: balance cannot become negative.'); return; }
       moves.push({id:'move-'+Date.now().toString(36),batchId:batchId,type:type,qty:qty,delta:delta,reason:reason,createdAt:new Date().toISOString()});
       if (safeSave('lv_compliance_stock_moves_v1',moves)) { renderMain(); showToast('Stock movement saved locally.'); }
